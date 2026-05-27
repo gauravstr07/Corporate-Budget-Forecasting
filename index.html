@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Corporate Budget Forecasting | Live Executive Dashboard</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/tailwindcss@3.4.1/dist/tailwind.min.js">
+    </script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js">
+    </script>
+
+    <style>
+        :root {
+            --bg-primary: #f1f5f9;
+            --bg-secondary: #ffffff;
+            --bg-sidebar: #0f172a;
+            --bg-sidebar-hover: #1e293b;
+            --text-primary: #1e293b;
+            --text-secondary: #475569;
+            --text-sidebar: #cbd5e1;
+            --text-sidebar-active: #ffffff;
+            --border-color: #e2e8f0;
+            --card-bg: #ffffff;
+            --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+            --card-shadow-hover: 0 20px 40px rgba(0, 0, 0, 0.08), 0 8px 16px rgba(0, 0, 0, 0.04);
+            --glass-bg: rgba(255, 255, 255, 0.8);
+            --glass-border: rgba(255, 255, 255, 0.4);
+            --navbar-bg: #ffffff;
+            --input-bg: #ffffff;
+            --table-header-bg: #f8fafc;
+            --table-stripe: #f8fafc;
+            --live-dot: #10b981;
+            --badge-bg: #e2e8f0;
+            --transition-speed: 0.3s;
+        }
+
+        .dark-mode {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-sidebar: #020617;
+            --bg-sidebar-hover: #1e293b;
+            --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --text-sidebar: #94a3b8;
+            --text-sidebar-active: #ffffff;
+            --border-color: #334155;
+            --card-bg: #1e293b;
+            --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
+            --card-shadow-hover: 0 20px 40px rgba(0, 0, 0, 0.4), 0 8px 16px rgba(0, 0, 0, 0.3);
+            --glass-bg: rgba(30, 41, 59, 0.8);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --navbar-bg: #1e293b;
+            --input-bg: #1e293b;
+            --table-header-bg: #334155;
+            --table-stripe: #1a2235;
+            --badge-bg: #334155;
+            --live-dot: #34d399;
+        }
+
+        * {
+            transition: background-color var(--transition-speed) ease, color var(--transition-speed) ease, border-color var(--transition-speed) ease, box-shadow var(--transition-speed) ease;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            height: 100vh;
+            background: var(--bg-sidebar);
+            z-index: 1040;
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            box-shadow: 4px 0 24px rgba(0, 0, 0, 0.15);
+        }
+        .sidebar.collapsed {
+            transform: translateX(-100%);
+        }
+        .sidebar-logo {
+            padding: 1.5rem 1.25rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-shrink: 0;
+        }
+        .sidebar-logo .logo-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            color: white;
+        }
+        .sidebar-logo .logo-text {
+            font-weight: 700;
+            font-size: 1.15rem;
+            color: #ffffff;
+            white-space: nowrap;
+            letter-spacing: -0.02em;
+        }
+        .sidebar-nav {
+            padding: 1rem 0.75rem;
+            flex: 1;
+        }
+        .sidebar-nav .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            padding: 0.7rem 1rem;
+            border-radius: 10px;
+            color: var(--text-sidebar);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.925rem;
+            transition: all 0.2s;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .sidebar-nav .nav-link i {
+            font-size: 1.2rem;
+            width: 22px;
+            text-align: center;
+        }
+        .sidebar-nav .nav-link:hover {
+            background: var(--bg-sidebar-hover);
+            color: #ffffff;
+            transform: translateX(3px);
+        }
+        .sidebar-nav .nav-link.active {
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+            font-weight: 600;
+        }
+        .sidebar-footer {
+            padding: 1rem 1.25rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            flex-shrink: 0;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 260px;
+            transition: margin-left 0.35s;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .main-content.expanded {
+            margin-left: 0;
+        }
+
+        /* Top Navbar */
+        .top-navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+            background: var(--navbar-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+            flex-wrap: wrap;
+        }
+        .hamburger-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            cursor: pointer;
+            padding: 0.25rem 0.5rem;
+            border-radius: 8px;
+            display: none;
+        }
+        .hamburger-btn:hover {
+            background: var(--badge-bg);
+        }
+        .search-wrapper {
+            position: relative;
+            flex: 1;
+            max-width: 380px;
+            min-width: 200px;
+        }
+        .search-wrapper input {
+            width: 100%;
+            padding: 0.55rem 1rem 0.55rem 2.5rem;
+            border-radius: 25px;
+            border: 1.5px solid var(--border-color);
+            background: var(--input-bg);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            outline: none;
+        }
+        .search-wrapper input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+        }
+        .search-wrapper .search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            pointer-events: none;
+        }
+        .navbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-left: auto;
+        }
+        .icon-btn {
+            background: none;
+            border: none;
+            font-size: 1.25rem;
+            color: var(--text-primary);
+            cursor: pointer;
+            padding: 0.45rem;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .icon-btn:hover {
+            background: var(--badge-bg);
+        }
+        .badge-dot {
+            position: absolute;
+            top: 6px;
+            right: 8px;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #ef4444;
+            border: 2px solid var(--navbar-bg);
+        }
+        .user-dropdown-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.3rem 0.6rem;
+            border-radius: 25px;
+            color: var(--text-primary);
+        }
+        .user-dropdown-btn:hover {
+            background: var(--badge-bg);
+        }
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        /* Live Indicator */
+        .live-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(16, 185, 129, 0.1);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--live-dot);
+            white-space: nowrap;
+        }
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--live-dot);
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        /* Dashboard Content */
+        .dashboard-content {
+            padding: 1.5rem;
+            flex: 1;
+        }
+        .section-title {
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 18px;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            border-radius: 2px;
+        }
+
+        /* Cards */
+        .premium-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: var(--card-shadow);
+            transition: all 0.35s;
+            height: 100%;
+        }
+        .premium-card:hover {
+            box-shadow: var(--card-shadow-hover);
+            transform: translateY(-2px);
+        }
+
+        /* KPI Cards */
+        .kpi-card {
+            border-radius: 16px;
+            padding: 1.2rem 1.4rem;
+            color: #ffffff;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.35s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .kpi-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 28px rgba(0,0,0,0.2);
+        }
+        .kpi-card .kpi-icon {
+            font-size: 2rem;
+            opacity: 0.3;
+            position: absolute;
+            right: 1rem;
+            top: 1rem;
+        }
+        .kpi-card .kpi-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            opacity: 0.9;
+            font-weight: 500;
+        }
+        .kpi-card .kpi-value {
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+        .kpi-card .kpi-trend {
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.15rem 0.5rem;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.2);
+            width: fit-content;
+        }
+        .kpi-revenue { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+        .kpi-expenses { background: linear-gradient(135deg, #f97316, #ea580c); }
+        .kpi-profit { background: linear-gradient(135deg, #10b981, #059669); }
+        .kpi-cash { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+        .kpi-burn { background: linear-gradient(135deg, #dc2626, #b91c1c); }
+        .kpi-runway { background: linear-gradient(135deg, #0891b2, #0e7490); }
+        .kpi-totalrev { background: linear-gradient(135deg, #6366f1, #4338ca); }
+        .kpi-totalexp { background: linear-gradient(135deg, #d97706, #b45309); }
+
+        /* Alert Cards */
+        .alert-premium {
+            border-radius: 12px;
+            padding: 0.9rem 1rem;
+            border-left: 5px solid;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+            animation: fadeInUp 0.5s ease forwards;
+        }
+        .alert-premium.warning { background: #fffbeb; border-left-color: #f59e0b; }
+        .alert-premium.danger { background: #fef2f2; border-left-color: #ef4444; }
+        .dark-mode .alert-premium.warning { background: #2d2410; }
+        .dark-mode .alert-premium.danger { background: #2d1015; }
+
+        /* Table */
+        .table-container {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .forecast-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.875rem;
+        }
+        .forecast-table thead { position: sticky; top: 0; z-index: 10; }
+        .forecast-table thead th {
+            background: var(--table-header-bg);
+            color: var(--text-primary);
+            font-weight: 600;
+            padding: 0.85rem 1rem;
+            text-align: left;
+            cursor: pointer;
+            white-space: nowrap;
+            border-bottom: 2px solid var(--border-color);
+        }
+        .forecast-table tbody td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .forecast-table tbody tr:nth-child(even) { background: var(--table-stripe); }
+        .profit-positive { color: #10b981 !important; font-weight: 600; }
+        .profit-negative { color: #ef4444 !important; font-weight: 600; }
+
+        .pagination-custom .page-btn {
+            padding: 0.4rem 0.8rem;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+            color: var(--text-primary);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            margin: 0 0.15rem;
+        }
+        .pagination-custom .page-btn.active, .pagination-custom .page-btn:hover {
+            background: #2563eb;
+            color: #fff;
+            border-color: #2563eb;
+        }
+        .pagination-custom .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        .chart-container { position: relative; width: 100%; height: 280px; }
+        .chart-container canvas { width: 100% !important; height: 100% !important; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.55);
+            z-index: 1035;
+        }
+
+        @media (max-width: 991px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.mobile-open { transform: translateX(0); }
+            .main-content { margin-left: 0 !important; }
+            .hamburger-btn { display: flex; }
+            .search-wrapper { order: 3; flex-basis: 100%; margin-top: 0.5rem; }
+            .kpi-card .kpi-value { font-size: 1.3rem; }
+            .chart-container { height: 240px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon"><i class="bi bi-building"></i></div>
+            <span class="logo-text">CorpFinance</span>
+        </div>
+        <ul class="sidebar-nav">
+            <li><a class="nav-link active" data-page="dashboard" onclick="setActive(this)"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+            <li><a class="nav-link" data-page="forecast" onclick="setActive(this)"><i class="bi bi-bar-chart-line"></i> Forecast</a></li>
+            <li><a class="nav-link" data-page="reports" onclick="setActive(this)"><i class="bi bi-file-earmark-text"></i> Reports</a></li>
+            <li><a class="nav-link" data-page="analytics" onclick="setActive(this)"><i class="bi bi-pie-chart"></i> Analytics</a></li>
+            <li><a class="nav-link" data-page="settings" onclick="setActive(this)"><i class="bi bi-gear"></i> Settings</a></li>
+        </ul>
+        <div class="sidebar-footer" style="color: var(--text-sidebar); font-size:0.75rem; text-align:center; opacity:0.6;">
+            <i class="bi bi-shield-check"></i> Corporate v3.2
+        </div>
+    </aside>
+
+    <div class="main-content" id="mainContent">
+        <nav class="top-navbar">
+            <button class="hamburger-btn" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
+            <span style="font-weight:700; font-size:1.1rem;">📊 Corporate Budget Forecasting</span>
+            <div class="live-badge" id="liveBadge">
+                <span class="live-dot"></span> LIVE <span id="liveTimer">0s ago</span>
+            </div>
+            <div class="search-wrapper">
+                <i class="bi bi-search search-icon"></i>
+                <input type="text" placeholder="Search reports, KPIs..." id="globalSearch">
+            </div>
+            <div class="navbar-actions">
+                <div class="form-check form-switch" title="Live auto-update">
+                    <input class="form-check-input" type="checkbox" id="liveModeToggle" onchange="toggleLiveMode()">
+                    <label class="form-check-label" style="font-size:0.8rem; color:var(--text-primary);">Live</label>
+                </div>
+                <button class="icon-btn" onclick="toggleDarkMode()"><i class="bi bi-moon-stars" id="themeIcon"></i></button>
+                <button class="icon-btn"><i class="bi bi-bell"></i><span class="badge-dot"></span></button>
+                <div class="dropdown">
+                    <button class="user-dropdown-btn dropdown-toggle" data-bs-toggle="dropdown">
+                        <div class="user-avatar">RM</div><span>Rajesh Mehta</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="#"><i class="bi bi-person"></i> Profile</a></li>
+                        <li><a class="dropdown-item" href="#"><i class="bi bi-sliders"></i> Preferences</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="#"><i class="bi bi-box-arrow-right"></i> Sign Out</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <div class="dashboard-content">
+            <!-- Input Card -->
+            <div class="premium-card mb-4">
+                <div class="section-title">📋 Forecast Parameters</div>
+                <form id="forecastForm" class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">Monthly Revenue (₹)</label>
+                        <input type="number" class="form-control" id="monthlyRevenue" value="1500000" step="10000">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">Monthly Expenses (₹)</label>
+                        <div class="row g-1">
+                            <div class="col-6"><input type="number" class="form-control" id="salaries" value="600000" placeholder="Salaries"></div>
+                            <div class="col-6"><input type="number" class="form-control" id="marketing" value="200000" placeholder="Marketing"></div>
+                            <div class="col-6"><input type="number" class="form-control" id="operations" value="150000" placeholder="Operations"></div>
+                            <div class="col-6"><input type="number" class="form-control" id="otherExpenses" value="80000" placeholder="Other"></div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold">Growth Rate (%)</label>
+                        <input type="number" class="form-control" id="growthRate" value="4.5" step="0.1">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold">Duration</label>
+                        <select class="form-select" id="forecastDuration">
+                            <option value="3">3 Months</option>
+                            <option value="6" selected>6 Months</option>
+                            <option value="12">12 Months</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold">Cash Balance (₹)</label>
+                        <input type="number" class="form-control" id="cashBalance" value="800000" step="10000">
+                    </div>
+                    <div class="col-12 text-end">
+                        <button type="button" class="btn btn-primary px-4 py-2 fw-semibold" onclick="generateForecast()" style="border-radius:25px; background:linear-gradient(135deg,#2563eb,#7c3aed); border:none;">
+                            <i class="bi bi-lightning-charge"></i> Generate Forecast
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary px-4 py-2 fw-semibold ms-2" onclick="exportReport()" style="border-radius:25px;">
+                            <i class="bi bi-download"></i> Export
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- KPI Cards Row 1 -->
+            <div class="row g-3 mb-4">
+                <div class="col-xl-3 col-md-6"><div class="kpi-card kpi-revenue"><i class="bi bi-cash-stack kpi-icon"></i><div class="kpi-label">Predicted Revenue</div><div class="kpi-value" id="kpiRevenue">₹--</div><span class="kpi-trend" id="revTrend">--</span></div></div>
+                <div class="col-xl-3 col-md-6"><div class="kpi-card kpi-expenses"><i class="bi bi-wallet2 kpi-icon"></i><div class="kpi-label">Predicted Expenses</div><div class="kpi-value" id="kpiExpenses">₹--</div><span class="kpi-trend" id="expTrend">--</span></div></div>
+                <div class="col-xl-3 col-md-6"><div class="kpi-card kpi-profit"><i class="bi bi-graph-up kpi-icon"></i><div class="kpi-label">Net Profit</div><div class="kpi-value" id="kpiProfit">₹--</div><span class="kpi-trend" id="profitTrend">--</span></div></div>
+                <div class="col-xl-3 col-md-6"><div class="kpi-card kpi-cash"><i class="bi bi-piggy-bank kpi-icon"></i><div class="kpi-label">Ending Cash</div><div class="kpi-value" id="kpiCash">₹--</div><span class="kpi-trend">Reserves</span></div></div>
+            </div>
+            <!-- KPI Cards Row 2 (Executive) -->
+            <div class="row g-3 mb-4">
+                <div class="col-xl-3 col-md-6"><div class="kpi-card kpi-burn"><i class="bi bi-fire kpi-icon"></i><div class="kpi-label">Net Burn Rate</div><div class="kpi-value" id="kpiBurn">₹--</div><span class="kpi-trend" id="burnLabel">/month</span></div></div>
+                <div class="col-xl-3 col-md-6"><div class="kpi-card kpi-runway"><i class="bi bi-hourglass-split kpi-icon"></i><div class="kpi-label">Runway</div><div class="kpi-value" id="kpiRunway">--</div><span class="kpi-trend">months</span></div></div>
+                <div class="col-xl-3 col-md-6"><div class="kpi-card kpi-totalrev"><i class="bi bi-bar-chart kpi-icon"></i><div class="kpi-label">Total Revenue</div><div class="kpi-value" id="kpiTotalRev">₹--</div><span class="kpi-trend">Period</span></div></div>
+                <div class="col-xl-3 col-md-6"><div class="kpi-card kpi-totalexp"><i class="bi bi-pie-chart kpi-icon"></i><div class="kpi-label">Total Expenses</div><div class="kpi-value" id="kpiTotalExp">₹--</div><span class="kpi-trend">Period</span></div></div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-4"><div class="premium-card"><div class="section-title">📈 Revenue vs Expenses</div><div class="chart-container"><canvas id="revExpChart"></canvas></div></div></div>
+                <div class="col-lg-4"><div class="premium-card"><div class="section-title">💧 Cash Flow</div><div class="chart-container"><canvas id="cashFlowChart"></canvas></div></div></div>
+                <div class="col-lg-4"><div class="premium-card"><div class="section-title">🥧 Expense Breakdown</div><div class="chart-container"><canvas id="expensePieChart"></canvas></div></div></div>
+            </div>
+
+            <!-- Alerts & Table -->
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="premium-card">
+                        <div class="section-title">⚠️ Executive Alerts</div>
+                        <div id="alertsContainer"></div>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="premium-card">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div class="section-title" style="margin-bottom:0;">📋 Forecast Table</div>
+                            <input type="text" class="form-control form-control-sm" id="tableSearch" placeholder="🔍 Search..." style="max-width:200px; border-radius:20px;">
+                        </div>
+                        <div class="table-container" id="tableContainer">
+                            <table class="forecast-table" id="forecastTable">
+                                <thead><tr><th data-col="month" onclick="sortTable('month')">Month</th><th data-col="revenue" onclick="sortTable('revenue')">Revenue</th><th data-col="expenses" onclick="sortTable('expenses')">Expenses</th><th data-col="profit" onclick="sortTable('profit')">Profit</th><th data-col="balance" onclick="sortTable('balance')">Balance</th></tr></thead>
+                                <tbody id="tableBody"></tbody>
+                            </table>
+                        </div>
+                        <div class="d-flex justify-content-between mt-3" id="paginationContainer">
+                            <small id="paginationInfo"></small>
+                            <div class="pagination-custom" id="paginationButtons"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let forecastData = [];
+        let currentSortCol = null, currentSortDir = 'asc', currentPage = 1, rowsPerPage = 6;
+        let revExpChart, cashFlowChart, expensePieChart;
+        let isDarkMode = false;
+        let liveMode = false;
+        let liveInterval = null;
+        let lastUpdateTime = Date.now();
+
+        document.addEventListener('DOMContentLoaded', () => {
+            generateForecast();
+            setupSearchListener();
+            updateLiveTimer();
+            setInterval(updateLiveTimer, 1000);
+            if(localStorage.getItem('corp-theme')==='dark') toggleDarkMode(true);
+        });
+
+        function updateLiveTimer() {
+            const seconds = Math.floor((Date.now() - lastUpdateTime)/1000);
+            document.getElementById('liveTimer').textContent = seconds + 's ago';
+        }
+
+        function toggleLiveMode() {
+            liveMode = document.getElementById('liveModeToggle').checked;
+            if(liveMode) {
+                liveInterval = setInterval(() => {
+                    let growth = parseFloat(document.getElementById('growthRate').value) || 4.5;
+                    growth += (Math.random() - 0.5) * 0.4;
+                    document.getElementById('growthRate').value = growth.toFixed(1);
+                    generateForecast(true);
+                }, 15000);
+            } else {
+                clearInterval(liveInterval);
+                liveInterval = null;
+            }
+        }
+
+        function generateForecast(silent = false) {
+            const rev = parseFloat(document.getElementById('monthlyRevenue').value) || 1500000;
+            const sal = parseFloat(document.getElementById('salaries').value) || 600000;
+            const mark = parseFloat(document.getElementById('marketing').value) || 200000;
+            const ops = parseFloat(document.getElementById('operations').value) || 150000;
+            const other = parseFloat(document.getElementById('otherExpenses').value) || 80000;
+            const growth = parseFloat(document.getElementById('growthRate').value) || 4.5;
+            const dur = parseInt(document.getElementById('forecastDuration').value) || 6;
+            const cash = parseFloat(document.getElementById('cashBalance').value) || 800000;
+            const totalExp = sal + mark + ops + other;
+            const factor = 1 + growth/100;
+            forecastData = [];
+            let currRev = rev, currExp = totalExp, balance = cash;
+            const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+            const startIdx = new Date().getMonth();
+            for(let i=0; i<dur; i++) {
+                const profit = currRev - currExp;
+                balance += profit;
+                forecastData.push({
+                    month: months[(startIdx+i)%12],
+                    revenue: Math.round(currRev),
+                    expenses: Math.round(currExp),
+                    profit: Math.round(profit),
+                    balance: Math.round(balance)
+                });
+                currRev *= factor; currExp *= factor;
+            }
+            updateKPIs(forecastData, growth);
+            updateCharts(forecastData, totalExp);
+            updateAlerts(forecastData);
+            currentPage = 1;
+            renderTable(forecastData);
+            if(!silent) lastUpdateTime = Date.now();
+        }
+
+        function updateKPIs(data, growth) {
+            const totalRev = data.reduce((s,d)=>s+d.revenue,0);
+            const totalExp = data.reduce((s,d)=>s+d.expenses,0);
+            const totalProfit = data.reduce((s,d)=>s+d.profit,0);
+            const avgProfit = totalProfit / data.length;
+            const finalBalance = data[data.length-1].balance;
+            const burnRate = -avgProfit;
+            const initialCash = parseFloat(document.getElementById('cashBalance').value)||800000;
+            let runway = '∞';
+            if(avgProfit < 0) runway = Math.floor(initialCash / Math.abs(avgProfit)) + ' months';
+            else runway = 'Growing';
+
+            document.getElementById('kpiRevenue').textContent = '₹'+fmt(Math.round(totalRev/data.length));
+            document.getElementById('kpiExpenses').textContent = '₹'+fmt(Math.round(totalExp/data.length));
+            document.getElementById('kpiProfit').textContent = '₹'+fmt(Math.round(totalProfit));
+            document.getElementById('kpiCash').textContent = '₹'+fmt(finalBalance);
+            document.getElementById('kpiBurn').textContent = (burnRate>=0?'-':'+') + '₹'+fmt(Math.abs(Math.round(burnRate)));
+            document.getElementById('kpiRunway').textContent = runway;
+            document.getElementById('kpiTotalRev').textContent = '₹'+fmt(Math.round(totalRev));
+            document.getElementById('kpiTotalExp').textContent = '₹'+fmt(Math.round(totalExp));
+
+            document.getElementById('revTrend').innerHTML = `<i class="bi bi-arrow-${growth>=0?'up':'down'}"></i> ${growth>=0?'+':''}${growth.toFixed(1)}%`;
+            document.getElementById('expTrend').innerHTML = `<i class="bi bi-arrow-${growth>=0?'up':'down'}"></i> ${growth>=0?'+':''}${growth.toFixed(1)}%`;
+            const pTrend = document.getElementById('profitTrend');
+            if(totalProfit>=0) pTrend.innerHTML = '<i class="bi bi-check-circle"></i> Positive';
+            else pTrend.innerHTML = '<i class="bi bi-exclamation-triangle"></i> Negative';
+            document.getElementById('burnLabel').textContent = burnRate>0?'burn/month':'gain/month';
+        }
+
+        function updateCharts(data, baseExp) {
+            const labels = data.map(d=>d.month);
+            const revs = data.map(d=>d.revenue);
+            const exps = data.map(d=>d.expenses);
+            const bals = data.map(d=>d.balance);
+            const profits = data.map(d=>d.profit);
+            const textColor = isDarkMode?'#cbd5e1':'#475569';
+            const gridColor = isDarkMode?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.05)';
+
+            if(revExpChart) revExpChart.destroy();
+            revExpChart = new Chart(document.getElementById('revExpChart'), {
+                type:'line', data:{labels, datasets:[
+                    {label:'Revenue',data:revs,borderColor:'#2563eb',backgroundColor:'rgba(37,99,235,0.08)',tension:0.4,fill:true},
+                    {label:'Expenses',data:exps,borderColor:'#f97316',backgroundColor:'rgba(249,115,22,0.06)',tension:0.4,fill:true}
+                ]},
+                options:{responsive:true,maintainAspectRatio:false, plugins:{legend:{labels:{color:textColor}}}, scales:{x:{ticks:{color:textColor}},y:{ticks:{color:textColor,callback:v=>'₹'+fmt(v)}}}}
+            });
+
+            if(cashFlowChart) cashFlowChart.destroy();
+            cashFlowChart = new Chart(document.getElementById('cashFlowChart'), {
+                type:'line', data:{labels, datasets:[
+                    {label:'Cash Balance',data:bals,borderColor:'#8b5cf6',backgroundColor:'rgba(139,92,246,0.1)',tension:0.4,fill:true},
+                    {label:'Profit',data:profits,borderColor:'#10b981',borderDash:[6,3],tension:0.4,fill:false}
+                ]},
+                options:{responsive:true,maintainAspectRatio:false, plugins:{legend:{labels:{color:textColor}}}, scales:{x:{ticks:{color:textColor}},y:{ticks:{color:textColor,callback:v=>'₹'+fmt(v)}}}}
+            });
+
+            const sal = parseFloat(document.getElementById('salaries').value)||0;
+            const mark = parseFloat(document.getElementById('marketing').value)||0;
+            const ops = parseFloat(document.getElementById('operations').value)||0;
+            const other = parseFloat(document.getElementById('otherExpenses').value)||0;
+            if(expensePieChart) expensePieChart.destroy();
+            expensePieChart = new Chart(document.getElementById('expensePieChart'), {
+                type:'doughnut', data:{labels:['Salaries','Marketing','Operations','Other'], datasets:[{data:[sal,mark,ops,other], backgroundColor:['#3b82f6','#f97316','#8b5cf6','#10b981']}]},
+                options:{responsive:true,maintainAspectRatio:false, plugins:{legend:{position:'bottom',labels:{color:textColor}}}}
+            });
+        }
+
+        function updateAlerts(data) {
+            const container = document.getElementById('alertsContainer');
+            const last = data[data.length-1];
+            let html = '';
+            if(last.balance < 0) html += `<div class="alert-premium danger"><span>🔴</span><div><strong>Cash Crunch</strong><p>Cash turns negative in ${data.find(d=>d.balance<0).month}.</p></div></div>`;
+            else if(last.balance < parseFloat(document.getElementById('cashBalance').value)*0.2) html += `<div class="alert-premium warning"><span>⚠️</span><div><strong>Low Reserves</strong><p>Cash below 20% of initial.</p></div></div>`;
+            const growth = parseFloat(document.getElementById('growthRate').value);
+            if(growth > 6) html += `<div class="alert-premium warning"><span>📊</span><div><strong>High Growth</strong><p>Expense growth ${growth}% needs review.</p></div></div>`;
+            if(data.some(d=>d.profit<0)) html += `<div class="alert-premium danger"><span>📉</span><div><strong>Loss Month</strong><p>Some months show net loss.</p></div></div>`;
+            container.innerHTML = html || '<div class="alert-premium warning"><span>✅</span><div><strong>All Clear</strong><p>No critical warnings.</p></div></div>';
+        }
+
+        function renderTable(data, search='') {
+            let filtered = [...data];
+            if(search) filtered = filtered.filter(d=>Object.values(d).some(v=>v.toString().toLowerCase().includes(search)));
+            if(currentSortCol) filtered.sort((a,b)=> (a[currentSortCol]>b[currentSortCol]?1:-1)*(currentSortDir==='asc'?1:-1));
+            const totalPages = Math.ceil(filtered.length/rowsPerPage)||1;
+            if(currentPage>totalPages) currentPage=totalPages;
+            const start = (currentPage-1)*rowsPerPage;
+            const paged = filtered.slice(start, start+rowsPerPage);
+            document.getElementById('tableBody').innerHTML = paged.map(d=>`<tr><td><strong>${d.month}</strong></td><td>₹${fmt(d.revenue)}</td><td>₹${fmt(d.expenses)}</td><td class="${d.profit>=0?'profit-positive':'profit-negative'}">${d.profit>=0?'+':''}₹${fmt(d.profit)}</td><td>₹${fmt(d.balance)}</td></tr>`).join('');
+            document.getElementById('paginationInfo').textContent = `Showing ${start+1}–${Math.min(start+rowsPerPage,filtered.length)} of ${filtered.length}`;
+            let btns = '';
+            for(let i=1;i<=totalPages;i++) btns += `<button class="page-btn ${i===currentPage?'active':''}" onclick="goToPage(${i})">${i}</button>`;
+            document.getElementById('paginationButtons').innerHTML = btns;
+        }
+
+        function sortTable(col) {
+            if(currentSortCol===col) currentSortDir = currentSortDir==='asc'?'desc':'asc';
+            else {currentSortCol=col; currentSortDir='asc';}
+            renderTable(forecastData, document.getElementById('tableSearch').value);
+        }
+
+        function goToPage(p) { currentPage = p; renderTable(forecastData, document.getElementById('tableSearch').value); }
+
+        function setupSearchListener() {
+            document.getElementById('tableSearch').addEventListener('input', function(){ currentPage=1; renderTable(forecastData, this.value); });
+        }
+
+        function exportReport() {
+            alert('📄 Report exported (simulated). Corporate summary ready for management review.');
+        }
+
+        function toggleSidebar() {
+            if(window.innerWidth<=991) {
+                document.getElementById('sidebar').classList.toggle('mobile-open');
+                document.getElementById('sidebarOverlay').classList.toggle('show');
+            } else {
+                document.getElementById('sidebar').classList.toggle('collapsed');
+                document.getElementById('mainContent').classList.toggle('expanded');
+            }
+        }
+        function closeSidebar() {
+            document.getElementById('sidebar').classList.remove('mobile-open');
+            document.getElementById('sidebarOverlay').classList.remove('show');
+        }
+        function setActive(el) {
+            document.querySelectorAll('.sidebar-nav .nav-link').forEach(l=>l.classList.remove('active'));
+            el.classList.add('active');
+            if(window.innerWidth<=991) closeSidebar();
+        }
+        function toggleDarkMode(force) {
+            const body = document.body;
+            const icon = document.getElementById('themeIcon');
+            if(force===true || (!isDarkMode && force===undefined)) {
+                body.classList.add('dark-mode'); isDarkMode = true;
+                icon.classList.replace('bi-moon-stars','bi-sun-fill');
+                localStorage.setItem('corp-theme','dark');
+            } else {
+                body.classList.remove('dark-mode'); isDarkMode = false;
+                icon.classList.replace('bi-sun-fill','bi-moon-stars');
+                localStorage.setItem('corp-theme','light');
+            }
+            if(revExpChart) generateForecast(true);
+        }
+        function fmt(n) { return n.toLocaleString('en-IN'); }
+    </script>
+</body>
+</html>
